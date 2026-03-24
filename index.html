@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chatbot</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap');
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        .header-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        
+        .chat-container {
+            scrollbar-width: thin;
+            scrollbar-color: #64748b transparent;
+        }
+        
+        .message {
+            max-width: 80%;
+            animation: fadeIn 0.3s ease forwards;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .user-bubble {
+            background: #3b82f6;
+            border-radius: 20px 20px 4px 20px;
+        }
+        
+        .ai-bubble {
+            background: #27272a;
+            border-radius: 20px 20px 20px 4px;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-200 min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <div class="border-b border-zinc-800 bg-zinc-900 px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 bg-blue-600 rounded-2xl flex items-center justify-center text-white text-xl">
+                <i class="fa-solid fa-robot"></i>
+            </div>
+            <div>
+                <h1 class="header-font text-2xl font-semibold tracking-tighter">AI Chatbot</h1>
+                <p class="text-zinc-500 text-xs">Talk to me about anything</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-4">
+            <button id="clear-chat-btn"
+                    class="flex items-center gap-2 px-4 py-2 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-2xl transition-colors">
+                <i class="fa-solid fa-trash"></i>
+                <span class="text-sm">Clear Chat</span>
+            </button>
+            
+            <button id="settings-btn"
+                    class="flex items-center gap-2 px-5 py-2 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-2xl transition-colors">
+                <i class="fa-solid fa-gear"></i>
+                <span class="text-sm">Settings</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Chat Area -->
+    <div id="chat-container" class="flex-1 overflow-y-auto chat-container p-6 space-y-6 bg-zinc-950">
+        <!-- Messages will be added here by JavaScript -->
+        <div class="max-w-3xl mx-auto">
+            <div class="flex justify-center items-center h-full text-center py-12">
+                <div class="max-w-md">
+                    <div class="text-6xl mb-6">👋</div>
+                    <h2 class="text-2xl font-semibold mb-2">Hello! I'm your AI Chatbot</h2>
+                    <p class="text-zinc-400">Ask me anything. I'm powered by advanced AI and ready to help.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="bg-zinc-900 border-t border-zinc-800 p-4">
+        <div class="max-w-3xl mx-auto">
+            <div class="relative">
+                <textarea id="user-input" rows="1"
+                          class="w-full bg-zinc-800 border border-zinc-700 focus:border-blue-500 rounded-3xl px-6 py-4 pr-16 text-zinc-200 placeholder-zinc-400 focus:outline-none resize-none"
+                          placeholder="Type your message..."></textarea>
+                
+                <button id="send-btn"
+                        class="absolute bottom-3 right-3 bg-blue-600 hover:bg-blue-500 w-10 h-10 flex items-center justify-center rounded-2xl transition-colors">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+            <div class="text-center text-zinc-500 text-xs mt-3">Press Enter to send • Shift + Enter for new line</div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+        <div class="bg-zinc-900 rounded-3xl w-full max-w-md mx-4 overflow-hidden">
+            <div class="px-6 py-5 border-b border-zinc-800 flex justify-between items-center">
+                <h2 class="text-xl font-semibold">Chatbot Settings</h2>
+                <button id="close-modal" class="text-3xl leading-none text-zinc-400 hover:text-white">×</button>
+            </div>
+            
+            <div class="p-6 space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-zinc-400 mb-2">OpenRouter API Endpoint</label>
+                    <input id="api-url" type="text" 
+                           class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-4 py-3 focus:outline-none focus:border-blue-500">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-zinc-400 mb-2">API Key</label>
+                    <input id="api-key" type="password" 
+                           class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-4 py-3 focus:outline-none focus:border-blue-500">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-zinc-400 mb-2">Model ID</label>
+                    <input id="model-id" type="text" 
+                           class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-4 py-3 focus:outline-none focus:border-blue-500">
+                </div>
+                
+                <div>
+                    <label class="flex items-center gap-2 text-sm font-medium text-zinc-400 cursor-pointer">
+                        <input type="checkbox" id="temp-toggle" class="accent-blue-500">
+                        <span>Enable Temperature Slider</span>
+                    </label>
+                    <div id="temp-slider-container" class="hidden mt-4">
+                        <div class="flex justify-between text-sm text-zinc-400 mb-2">
+                            <span>Temperature</span>
+                            <span id="temp-value" class="font-mono text-blue-400">0.70</span>
+                        </div>
+                        <input type="range" id="temperature" min="0" max="1" step="0.05" value="0.7" 
+                               class="w-full accent-blue-500">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-6 border-t border-zinc-800 flex gap-3">
+                <button id="save-settings" 
+                        class="flex-1 bg-blue-600 hover:bg-blue-500 py-4 rounded-2xl font-semibold">Save Settings</button>
+                <button id="cancel-settings" 
+                        class="flex-1 bg-zinc-800 hover:bg-zinc-700 py-4 rounded-2xl font-semibold">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ====================== CONFIG ======================
+        let messages = [];
+        let settings = {
+            apiUrl: "https://openrouter.ai/api/v1/chat/completions",
+            apiKey: "",
+            model: "deepseek/deepseek-r1:free",
+            temperatureEnabled: false,
+            temperature: 0.7
+        };
+
+        const SYSTEM_PROMPT = `You are a helpful, friendly, and intelligent AI chatbot. 
+Be clear, concise, and engaging. You can talk about anything - technology, science, life, jokes, advice, or anything the user wants.`;
+
+        // ====================== LOCALSTORAGE ======================
+        function loadSettings() {
+            const saved = localStorage.getItem('aiChatbotSettings');
+            if (saved) {
+                settings = { ...settings, ...JSON.parse(saved) };
+            }
+        }
+
+        function saveSettings() {
+            localStorage.setItem('aiChatbotSettings', JSON.stringify(settings));
+        }
+
+        // ====================== CHAT RENDERING ======================
+        function renderChat() {
+            const container = document.getElementById('chat-container');
+            container.innerHTML = '';
+
+            messages.forEach(msg => {
+                const div = document.createElement('div');
+                div.className = `flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`;
+                
+                div.innerHTML = `
+                    <div class="message ${msg.role === 'user' ? 'user-bubble text-white' : 'ai-bubble text-zinc-200'} px-5 py-4 text-[15px] leading-relaxed">
+                        ${msg.content}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function addMessage(role, content) {
+            messages.push({ role, content });
+            renderChat();
+        }
+
+        // ====================== AI RESPONSE ======================
+        async function sendMessage() {
+            const input = document.getElementById('user-input');
+            const prompt = input.value.trim();
+            
+            if (!prompt) return;
+            
+            // Add user message
+            addMessage('user', prompt);
+            input.value = '';
+            
+            // Show typing indicator
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typing-indicator';
+            typingDiv.className = 'flex justify-start';
+            typingDiv.innerHTML = `
+                <div class="ai-bubble px-5 py-4 flex items-center gap-2">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    <span class="text-zinc-400 text-sm">Thinking...</span>
+                </div>
+            `;
+            document.getElementById('chat-container').appendChild(typingDiv);
+            document.getElementById('chat-container').scrollTop = document.getElementById('chat-container').scrollHeight;
+
+            try {
+                if (!settings.apiKey) {
+                    throw new Error("API key is missing");
+                }
+
+                const temperature = settings.temperatureEnabled ? settings.temperature : 0.7;
+
+                const response = await fetch(settings.apiUrl, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${settings.apiKey}`,
+                        "HTTP-Referer": "https://ai-chatbot.local",
+                        "X-Title": "AI Chatbot"
+                    },
+                    body: JSON.stringify({
+                        model: settings.model,
+                        messages: [
+                            { role: "system", content: SYSTEM_PROMPT },
+                            ...messages
+                        ],
+                        temperature: temperature,
+                        max_tokens: 4000
+                    })
+                });
+
+                if (!response.ok) {
+                    const err = await response.text();
+                    throw new Error(err);
+                }
+
+                const data = await response.json();
+                const aiReply = data.choices?.[0]?.message?.content || "Sorry, I couldn't generate a response.";
+
+                // Remove typing indicator
+                typingDiv.remove();
+
+                // Add AI message
+                addMessage('assistant', aiReply);
+
+            } catch (error) {
+                console.error(error);
+                typingDiv.remove();
+                addMessage('assistant', "⚠️ Sorry, something went wrong. Please check your API settings.");
+            }
+        }
+
+        // ====================== DOWNLOAD CHAT (optional) ======================
+        function downloadChat() {
+            const chatText = messages.map(m => `${m.role.toUpperCase()}: ${m.content}`).join('\n\n');
+            const blob = new Blob([chatText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'chat-history.txt';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // ====================== EVENT LISTENERS ======================
+        function initListeners() {
+            const input = document.getElementById('user-input');
+            const sendBtn = document.getElementById('send-btn');
+
+            sendBtn.addEventListener('click', sendMessage);
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+
+            // Clear chat
+            document.getElementById('clear-chat-btn').addEventListener('click', () => {
+                if (confirm("Clear the entire chat?")) {
+                    messages = [];
+                    renderChat();
+                }
+            });
+
+            // Settings modal
+            const modal = document.getElementById('settings-modal');
+
+            document.getElementById('settings-btn').addEventListener('click', () => {
+                document.getElementById('api-url').value = settings.apiUrl;
+                document.getElementById('api-key').value = settings.apiKey;
+                document.getElementById('model-id').value = settings.model;
+                
+                const toggle = document.getElementById('temp-toggle');
+                toggle.checked = settings.temperatureEnabled;
+                document.getElementById('temp-slider-container').classList.toggle('hidden', !toggle.checked);
+                document.getElementById('temperature').value = settings.temperature;
+                document.getElementById('temp-value').textContent = settings.temperature.toFixed(2);
+                
+                modal.classList.remove('hidden');
+            });
+
+            document.getElementById('close-modal').addEventListener('click', () => modal.classList.add('hidden'));
+            document.getElementById('cancel-settings').addEventListener('click', () => modal.classList.add('hidden'));
+
+            document.getElementById('save-settings').addEventListener('click', () => {
+                settings.apiUrl = document.getElementById('api-url').value.trim() || "https://openrouter.ai/api/v1/chat/completions";
+                settings.apiKey = document.getElementById('api-key').value.trim();
+                settings.model = document.getElementById('model-id').value.trim() || "deepseek/deepseek-r1:free";
+                settings.temperatureEnabled = document.getElementById('temp-toggle').checked;
+                settings.temperature = parseFloat(document.getElementById('temperature').value) || 0.7;
+
+                saveSettings();
+                modal.classList.add('hidden');
+                alert("✅ Settings saved!");
+            });
+
+            // Temperature toggle & slider
+            document.getElementById('temp-toggle').addEventListener('change', function () {
+                document.getElementById('temp-slider-container').classList.toggle('hidden', !this.checked);
+            });
+
+            document.getElementById('temperature').addEventListener('input', function () {
+                document.getElementById('temp-value').textContent = parseFloat(this.value).toFixed(2);
+            });
+        }
+
+        // ====================== START ======================
+        window.onload = function () {
+            loadSettings();
+            initListeners();
+            renderChat();
+            
+            // Focus input
+            document.getElementById('user-input').focus();
+        };
+    </script>
+</body>
+</html>
